@@ -49,7 +49,7 @@ header p{color:#cfe3dc;margin:10px 0 0;max-width:62ch}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 header h1{font-size:clamp(32px,5vw,50px)}
 </style>
-<section id="nowsec"><div class="wrap"><div class="appv">App v0.26 · 28 dic 2026</div><div class="nowc" id="nowc"></div></div></section>
+<section id="nowsec"><div class="wrap"><div class="appv">App v0.27 · 28 dic 2026</div><div class="nowc" id="nowc"></div></div></section>
 <section id="idxsec"><div class="wrap"><h2 class="ih">Índice</h2><div class="idx" id="idx"></div><div class="idx idx2" id="idx2"></div></div></section>
 <header>
 <div class="wrap">
@@ -796,7 +796,7 @@ async function routeAll(base){
    else if(r)geo=[p.c,...r.pts,s.c];else geo=[p.c,s.c];
    let L=0;for(let t=1;t<geo.length;t++)L+=hav(geo[t-1],geo[t]);
    const st=ll.length;for(let t=1;t<geo.length;t++)ll.push(geo[t]);sidx[i]=ll.length-1;
-   legs.push({a:p,b:s,L,T:r?r.T*1.35*(r.L>500&&L>r.L?L/r.L:1):null,mid:geo[Math.floor(geo.length/2)],fer:!r})}
+   legs.push({a:p,b:s,L,T:r?r.T*1.45*(r.L>500&&L>r.L?L/r.L:1):null,mid:geo[Math.floor(geo.length/2)],fer:!r})}
   if(ll.length<2)throw 'sin paradas';
   LM.forEach((s,i)=>{if(sidx[i]==null&&s.c){let bi=0,bd=1e12;for(let t=0;t<ll.length;t++){const d=hav(s.c,ll[t]);if(d<bd){bd=d;bi=t}}if(bd<15000)sidx[i]=bi}});
   const cum=[0];for(let t=1;t<ll.length;t++){const d=hav(ll[t-1],ll[t]);cum.push(cum[t-1]+(d<20000?d:0))}
@@ -1687,7 +1687,7 @@ const OPT={
  s25:{t:'Dormir 25 dic',c:[['rose','Roselands'],['rora','Rora St, Te Kūiti']]},
  s26:{t:'Dormir 26 dic',c:[['ham','Hamurana'],['trout','Trout Pool']]},
  s28:{t:'Dormir 28 dic',c:[['mcm','McMillan Rd'],['carg','Cargills Rd'],['fox','Fox River']]},
- pou:{t:'Pounamu',c:[['corto','Corto, 1 h'],['completo','Completo'],['no','No ir']]},
+ pou:{t:'Pounamu',c:[['no','No ir'],['corto','Corto, 1 h'],['completo','Completo']]},
  heli:{t:'Glaciar',c:[['no','Caminata gratis'],['si','Heli Hike']]},
  s30:{t:'Dormir 30 y 31 dic',c:[['rec','Rec Centre'],['red','Red Bridge'],['beac','Beacon Point'],['haw','Hāwea']]},
  d31:{t:'31 dic de día',c:[['circuito','Circuito Queenstown'],['teanau','Te Anau'],['milford','Vuelo a Milford'],['wanaka','Día en Wānaka']]},
@@ -1696,6 +1696,7 @@ const OPT={
  ak:{t:'Akaroa 2 ene',c:[['no','No'],['si','Sí']]}};
 const COST={pou:{corto:80,completo:398,no:0},heli:{si:938,no:0},d31:{circuito:75,teanau:190,milford:1000,wanaka:0},ny:{lake:0,rya:480},e1:{clay:20,peel:0,no:0}};
 let S={};try{S=JSON.parse(localStorage.getItem('nzsel')||'{}')}catch(e){}
+try{if(!localStorage.getItem('nzmig27')){S.pou='no';localStorage.setItem('nzsel',JSON.stringify(S));localStorage.setItem('nzmig27','1')}}catch(e){}
 const get=g=>S[g]||OPT[g].c[0][0];
 function apply(){
  document.querySelectorAll('[data-o]').forEach(e=>{const [g,v]=e.dataset.o.split('=');e.classList.toggle('off',!v.split('|').includes(get(g)))});
@@ -1757,5 +1758,23 @@ body.tmap #zfd{display:flex;position:absolute;right:15px;bottom:136px;width:46px
 #zfd .fth{position:absolute;left:50%;width:18px;height:18px;margin:0 0 -9px -9px;border-radius:50%;background:#fff;border:3px solid #ef6c4d;box-sizing:border-box}
 body:has(#v3d.on) #zfd{display:none}
 </style>
+<style>
+.sd .difn,.sd .celn{margin:8px 0 10px;padding:9px 12px;border-radius:10px;font-size:15px;line-height:1.4}
+.sd .difn{color:#c62828;background:#c628281a;border-left:4px solid #e53935;font-weight:600}
+.sd .celn{color:light-dark(#0b6e99,#7fd3ff);background:light-dark(#29b6f61f,#29b6f626);border-left:4px solid #29b6f6}
+.sd li.dif>span:not(.m),.sd li.dif>span:not(.m) *,.sd li.dif time{color:#e53935!important}
+</style>
+<script>
+(()=>{const N={
+'29 dic':{cel:'💭 Para darle una vuelta: <b>Hikoi Waewae</b>, experiencia cultural con guía de Ngāti Waewae: karakia, historia del pounamu y leyenda de Poutini y Waitaiki (3pm, 1 h 15, $25 p/p; reserva obligatoria: hikoi.waewae@gmail.com · +64 21 174 0534). Si la hacen, llegan al lago Mapourika ~6:45pm. · <b>Waewae Pounamu</b>: piezas talladas por Ngāti Waewae, con código de trazabilidad.'},
+'30 dic':{dif:'⚠️ Día pesado: ~290 km, ~5 h 30 manejando con tiempos de van.',cel:'💭 Para darle una vuelta: dormir en <b>The Camp, Lake Hāwea</b> (no reservado; check-in 2–5:30pm; cancelación 100% con menos de 14 días). <b>A:</b> Blue Pools sin baño (1 h), llegada ~5:15pm. <b>B:</b> con baño (1 h 45), llegada ~6pm: pedir late check-in antes de reservar. Lake Matheson en versión corta (Jetty Viewpoint, ~40 min).',red:['Haast Pass']},
+'31 dic':{dif:'⚠️ El día más pesado: ~310 km, ~6 h manejando en Año Nuevo. Paradise es ripio: confirmar con Nomado.',cel:'💭 Para darle una vuelta: día de descanso en Wānaka (opción “Día en Wānaka”).',red:['ripio a Paradise','Crown Range Road']},
+'1 ene':{dif:'⚠️ Así no alcanza: ~470 km, ~6 h 45 manejando más paradas, llegada ~7pm. La van se entrega a las 4:30pm.',cel:'💭 Para darle una vuelta: salir a las 7:00am y sacar Clay Cliffs y Peel Forest, o preguntar a Nomado si se puede entregar más tarde.',red:['Clay Cliffs de','Peel Forest, Big Tree','Devuelven la van']}};
+function run(){document.querySelectorAll('.sd').forEach(sd=>{const h=sd.querySelector('h3');if(!h||sd.dataset.nt)return;const t=h.textContent.trim();const k=Object.keys(N).find(k=>t.startsWith(k+' ·'));if(!k)return;sd.dataset.nt=1;const o=N[k];let at=h;
+ if(o.dif){const d=document.createElement('div');d.className='difn';d.innerHTML=o.dif;at.after(d);at=d}
+ if(o.cel){const d=document.createElement('div');d.className='celn';d.innerHTML=o.cel;at.after(d)}
+ (o.red||[]).forEach(m=>sd.querySelectorAll('li').forEach(li=>{if(li.textContent.includes(m))li.classList.add('dif')}))})}
+run();document.addEventListener('DOMContentLoaded',run)})();
+</script>
 </body>
 </html>
