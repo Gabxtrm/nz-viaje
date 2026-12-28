@@ -49,7 +49,7 @@ header p{color:#cfe3dc;margin:10px 0 0;max-width:62ch}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 header h1{font-size:clamp(32px,5vw,50px)}
 </style>
-<section id="nowsec"><div class="wrap"><div class="appv">App v0.23 · 28 dic 2026</div><div class="nowc" id="nowc"></div></div></section>
+<section id="nowsec"><div class="wrap"><div class="appv">App v0.24 · 28 dic 2026</div><div class="nowc" id="nowc"></div></div></section>
 <section id="idxsec"><div class="wrap"><h2 class="ih">Índice</h2><div class="idx" id="idx"></div><div class="idx idx2" id="idx2"></div></div></section>
 <header>
 <div class="wrap">
@@ -1538,7 +1538,7 @@ const bt=document.createElement('button');bt.className='itjb';bt.textContent='�
 if(I&&I.cargado){const s=document.createElement('span');s.className='itjs';const d=new Date(I.cargado);s.textContent=` · itinerario cargado ${d.getDate()}/${d.getMonth()+1} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;nw.insertBefore(s,bt)}
 const pn=document.createElement('div');pn.id='itjp';pn.innerHTML=`<div class="ijh"><b>Itinerario JSON</b><button class="ijx" aria-label="Cerrar">✕</button></div>
 <p class="ijm">Pega el JSON y toca <b>Cargar</b>. Puede ser el archivo completo o solo los días y paradas que cambian.</p>
-<textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder='{ "dias": [ … ], "paradas": [ … ] }'></textarea>
+<div class="ijw"><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder='{ "dias": [ … ], "paradas": [ … ] }'></textarea></div>
 <div class="ijst"></div>
 <div class="ijb"><button class="ijpaste">Pegar</button><button class="ijcopy">Copiar actual</button><button class="ijorig">Volver al original</button><button class="ijload">Cargar</button></div>`;
 document.body.appendChild(pn);const ta=$('textarea',pn),st=$('.ijst',pn);
@@ -1566,7 +1566,8 @@ window.__itExport=exportJSON;window.__itValidate=validate;
 #itjp .ijh{display:flex;align-items:center;justify-content:space-between}#itjp .ijh b{font:700 19px "Inter Tight",Inter,sans-serif}
 #itjp .ijx{border:0;background:none;font-size:22px;padding:6px 10px;color:inherit}
 #itjp .ijm{margin:0;font-size:14px}
-#itjp textarea{flex:1;min-height:200px;width:100%;box-sizing:border-box;font:12.5px/1.35 ui-monospace,Menlo,monospace;border:1px solid #9aa;border-radius:10px;padding:10px;background:light-dark(#fbfbf8,#121416);color:inherit}
+#itjp .ijw{flex:1;min-height:200px;position:relative;overflow:hidden;border:1px solid #9aa;border-radius:10px;background:light-dark(#fbfbf8,#121416)}
+#itjp textarea{position:absolute;left:0;top:0;width:128.21%;height:128.21%;transform:scale(.78);transform-origin:0 0;box-sizing:border-box;font:16px/1.35 ui-monospace,Menlo,monospace;border:0;padding:12px;background:transparent;color:inherit;resize:none}
 #itjp .ijst{font-size:14px;min-height:18px}#itjp .ijst.bad{color:#c0392b}#itjp .ijst.ok{color:#1f8a5b}
 #itjp .ijb{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 #itjp .ijb button{border:0;border-radius:10px;padding:11px 14px;font:600 15px Inter,sans-serif;background:light-dark(#e8ece9,#2a2f2c);color:inherit}
