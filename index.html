@@ -49,7 +49,7 @@ header p{color:#cfe3dc;margin:10px 0 0;max-width:62ch}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 header h1{font-size:clamp(32px,5vw,50px)}
 </style>
-<section id="nowsec"><div class="wrap"><div class="appv">App v0.24 · 28 dic 2026</div><div class="nowc" id="nowc"></div></div></section>
+<section id="nowsec"><div class="wrap"><div class="appv">App v0.25 · 28 dic 2026</div><div class="nowc" id="nowc"></div></div></section>
 <section id="idxsec"><div class="wrap"><h2 class="ih">Índice</h2><div class="idx" id="idx"></div><div class="idx idx2" id="idx2"></div></div></section>
 <header>
 <div class="wrap">
@@ -530,7 +530,7 @@ async function open3d(id,dyn){v3.classList.add('on');vside.querySelectorAll('[da
  const tex=new THREE.Texture();const im=new Image();im.src=URL.createObjectURL(bl);await im.decode();tex.image=im;tex.needsUpdate=true;tex.anisotropy=8;
  V.m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:tex}));V.s.add(V.m);
  const hAt=(x,z)=>{const c=Math.round((x/km+.5)*(n-1)),rr=Math.round((z/km+.5)*(n-1));return hv[Math.max(0,Math.min(n-1,rr))*n+Math.max(0,Math.min(n-1,c))]/1000*1.8};
- V.km=km;V.hAt=hAt;V.reg=r;V.cmode=0;V.fol=!!(dyn&&dyn.fol);V.mode=dyn?id:null;
+ V.km=km;V.hAt=hAt;V.hv=hv;V.n=n;V.vp=null;V.reg=r;V.cmode=0;V.fol=!!(dyn&&dyn.fol);V.mode=dyn?id:null;
  V.pins=d.pins.map(([nm,x,y])=>{const X=x/1000,Z=-y/1000;return{nm,v:new THREE.Vector3(X,hAt(X,Z)+.15,Z)}});
  v3.querySelector('.labs').innerHTML=V.pins.map(p=>`<div class="lab">${esc(p.nm)}</div>`).join('');
  if(!(dyn&&dyn.keep)){V.c.position.set(0,km*.55,km*.75);V.o.target.set(0,0,0)}V.o.update();
@@ -553,9 +553,25 @@ function travelHead(){const ns=window.__navstate&&__navstate();const km=V.km;
  const d=window.__routeDir&&__routeDir(V.reg[2],V.reg[3]);return d!=null?[d,'ruta']:[0,'norte']}
 c3b.onclick=()=>{if(!V.o)return;if(V.cmode!==1){const [h,src]=travelHead();V.cmode=1;V.c3src=src;turnTo(h)}else{V.cmode=0;turnTo(0)}};
 function c3frame(w,h){c3b.querySelector('.nd').setAttribute('transform',`rotate(${-camHead()})`);c3b.querySelector('.c3t').textContent=V.cmode===1?(V.c3src==='GPS'?'Hacia donde van':'Sentido de la ruta'):'Norte';
- const ns=window.__navstate&&__navstate();let show=false;
- if(ns&&ns.lon!=null&&V.hAt){const [x,z]=ll2xz(ns.lon,ns.lat);if(Math.abs(x)<V.km/2&&Math.abs(z)<V.km/2){const q=new THREE.Vector3(x,V.hAt(x,z)+.25,z).project(V.c);if(q.z<1&&Math.abs(q.x)<1.1&&Math.abs(q.y)<1.1){show=true;v3van.style.left=((q.x+1)/2*w)+'px';v3van.style.top=((1-q.y)/2*h)+'px';v3van.style.transform=`translate(-50%,-50%) rotate(${((ns.hdAny||0)-camHead()+360)%360}deg)`}}}
- v3van.style.display=show?'':'none'}
+ v3van.style.display='none';vanStep()}
+function hB(x,z){const n=V.n,km=V.km,hv=V.hv;let fx=(x/km+.5)*(n-1),fz=(z/km+.5)*(n-1);fx=Math.max(0,Math.min(n-1.001,fx));fz=Math.max(0,Math.min(n-1.001,fz));const c=Math.floor(fx),r=Math.floor(fz),u=fx-c,w=fz-r,H=(rr,cc)=>hv[rr*n+cc];return(H(r,c)*(1-u)*(1-w)+H(r,c+1)*u*(1-w)+H(r+1,c)*(1-u)*w+H(r+1,c+1)*u*w)/1000*1.8}
+function vanMesh(){if(V.van)return V.van;const g=new THREE.Group(),M=c=>new THREE.MeshLambertMaterial({color:c}),B=(w,h,l,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,l),M(c));m.position.set(x,y,z);g.add(m);return m};
+ const body=B(2.3,2.5,7,0xefe4c8,0,1.75,0);const eg=new THREE.LineSegments(new THREE.EdgesGeometry(body.geometry),new THREE.LineBasicMaterial({color:0x3a2a1a}));eg.position.copy(body.position);g.add(eg);
+ B(2.34,.95,.08,0x33434d,0,2.3,-3.52);B(.06,.8,1.2,0x33434d,1.16,2.3,-2.7);B(.06,.8,1.2,0x33434d,-1.16,2.3,-2.7);
+ B(.06,.45,5,0x7a4a22,1.16,1.45,.7);B(.06,.45,5,0x7a4a22,-1.16,1.45,.7);
+ B(2.1,.1,6.4,0xfaf6ea,0,3.05,.1);B(1.2,.12,.9,0x1a73e8,0,3.1,-2.7);
+ for(const [x,z] of [[1,-2.3],[-1,-2.3],[1,2.3],[-1,2.3]])B(.4,1,1,0x1e1e1e,x,.5,z);
+ g.rotation.order='YXZ';V.s.add(g);V.van=g;return g}
+function vanStep(){const ns=window.__navstate&&__navstate(),g=vanMesh();let ok=false;
+ if(ns&&ns.lon!=null&&V.hv){let lon=ns.lon,lat=ns.lat,hd=ns.hd!=null?ns.hd:(ns.hdAny||0);const sn=window.__snap&&__snap(lon,lat,300);
+  if(sn){lon=sn.p[0];lat=sn.p[1];let b=sn.brg;if(ns.hd!=null&&Math.abs(((ns.hd-b+540)%360)-180)>100)b=(b+180)%360;hd=b}
+  const [x,z]=ll2xz(lon,lat);if(Math.abs(x)<V.km/2&&Math.abs(z)<V.km/2){ok=true;
+   if(!V.vp||V.vp.distanceTo(new THREE.Vector3(x,V.vp.y,z))>1.5){V.vp=new THREE.Vector3(x,0,z);V.vh=hd}
+   V.vp.x+=(x-V.vp.x)*.12;V.vp.z+=(z-V.vp.z)*.12;let dh=((hd-V.vh+540)%360)-180;V.vh=(V.vh+dh*.12+360)%360;
+   const sc=Math.max(.12,Math.min(1,V.c.position.distanceTo(V.vp)/3))*25*.001,hr=V.vh*Math.PI/180,fx=Math.sin(hr),fz=-Math.cos(hr),hl=3.5*sc,
+    yf=hB(V.vp.x+fx*hl,V.vp.z+fz*hl),yb=hB(V.vp.x-fx*hl,V.vp.z-fz*hl),yc=hB(V.vp.x,V.vp.z);V.vp.y=Math.max(yc,(yf+yb)/2)+.004;
+   g.position.copy(V.vp);g.scale.setScalar(sc);g.rotation.set(Math.atan2(yf-yb,2*hl),-hr,0)}}
+ g.visible=ok}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&v3.classList.contains('on')){v3.classList.remove('on');V.run=false}});
 const regFor=s=>REG.find(r=>Math.abs(s.c[0]-r[2])*Math.cos(r[3]*Math.PI/180)*111<r[4]/2&&Math.abs(s.c[1]-r[3])*111<r[4]/2);
 function nearReg(){const [lo,la]=w2ll((vw/2-tx)/k,(vh/2-ty)/k);let best=REG[0],bd=1e9;for(const r of REG){const dd=Math.hypot(lo-r[2],la-r[3]);if(dd<bd){bd=dd;best=r}}return best[0]}
@@ -592,8 +608,8 @@ async function build3d(mode,keep){const ns=window.__navstate&&__navstate();let c
  await open3d(mode,{reg:[mode,name,c[0],c[1],size],d:{n,size:size*1000,hv,pins},bl,fol:mode==='aqui',keep:!!sh});
  if(sh){V.c.position.x-=sh[0];V.c.position.z-=sh[1];V.o.target.x-=sh[0];V.o.target.z-=sh[1];V.o.update()}return true}
 function folStep(){if(!V.fol||V.usr||!V.hAt)return;const ns=window.__navstate&&__navstate();if(!ns||ns.lon==null)return;const [x,z]=ll2xz(ns.lon,ns.lat);if(Math.abs(x)>V.km/2||Math.abs(z)>V.km/2)return;
- const y=V.hAt(x,z),hd=ns.hd!=null?ns.hd:((window.__routeDir&&__routeDir(ns.lon,ns.lat))??(ns.hdAny||0)),hr=hd*Math.PI/180,dx=Math.sin(hr),dz=-Math.cos(hr);
- V.o.target.lerp(new THREE.Vector3(x,y,z),.08);V.c.position.lerp(new THREE.Vector3(x-dx*2.6,y+1.7,z-dz*2.6),.06);
+ const y=V.vp?V.vp.y:V.hAt(x,z),hd=ns.hd!=null?ns.hd:((window.__routeDir&&__routeDir(ns.lon,ns.lat))??(ns.hdAny||0)),hr=hd*Math.PI/180,dx=Math.sin(hr),dz=-Math.cos(hr);
+ const X=V.vp?V.vp.x:x,Z=V.vp?V.vp.z:z;V.o.target.lerp(new THREE.Vector3(X,y,Z),.08);V.c.position.lerp(new THREE.Vector3(X-dx*2.6,y+1.7,Z-dz*2.6),.06);
  if(Math.hypot(x,z)>V.km*.28&&!V.rb){V.rb=true;build3d('aqui',true).finally(()=>{V.rb=false})}}
 fetch('local.json').then(r=>r.json()).then(d=>{LOC=d;buildLocals()}).catch(()=>{});
 // town street maps (OSM), shown when zoomed in around destinations
@@ -798,21 +814,32 @@ const fmt=d=>d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(d<10000?1:0)+' km'
 
 // GPS track (gray), current leg (orange), rest of trip (green)
 const rov=el('g',{id:'rtov'});locals.parentNode.insertBefore(rov,locals);
-const pDone=el('path',{class:'rdone'},rov),pTrk=el('path',{class:'rtk'},rov),pRest=el('path',{class:'rrest'},rov),pLeg=el('path',{class:'rleg'},rov);
+const pDoneC=el('path',{class:'rcas'},rov),pTrkC=el('path',{class:'rcas'},rov),pDone=el('path',{class:'rdone'},rov),pTrk=el('path',{class:'rtk'},rov),pRest=el('path',{class:'rrest'},rov),pLeg=el('path',{class:'rleg'},rov);
 let TRK=[];try{TRK=JSON.parse(localStorage.getItem('nztrk')||'[]')}catch(e){}
 const dOf=a=>{let d='';for(let i=0;i<a.length;i++){const w=P(a[i]);d+=(i?'L':'M')+w[0].toFixed(2)+' '+w[1].toFixed(2)}return d};
+let SNI=null;const SNC={rt:null,f:null,a:[]};
+function snapIdx(){if(!RT)return null;if(SNI&&SNI.rt===RT)return SNI;const ll=RT.ll,g=new Map(),C=.01;for(let i=0;i<ll.length-1;i++){const a=ll[i],b=ll[i+1],x0=Math.floor(Math.min(a[0],b[0])/C),x1=Math.floor(Math.max(a[0],b[0])/C),y0=Math.floor(Math.min(a[1],b[1])/C),y1=Math.floor(Math.max(a[1],b[1])/C);if((x1-x0+1)*(y1-y0+1)>400)continue;for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const kk=x*100000+y;let L=g.get(kk);if(!L)g.set(kk,L=[]);L.push(i)}}SNI={rt:RT,g,C};return SNI}
+function snapPt(p,md,h){const S=snapIdx();if(!S)return null;const ll=RT.ll,cx=Math.floor(p[0]/S.C),cy=Math.floor(p[1]/S.C),kx=111320*Math.cos(p[1]*Math.PI/180),ky=110540;let best=null,bc=1e12;const seen=new Set();
+ for(let x=cx-1;x<=cx+1;x++)for(let y=cy-1;y<=cy+1;y++){const L=S.g.get(x*100000+y);if(!L)continue;for(const i of L){if(seen.has(i))continue;seen.add(i);const a=ll[i],b=ll[i+1],ax=(a[0]-p[0])*kx,ay=(a[1]-p[1])*ky,dx=(b[0]-a[0])*kx,dy=(b[1]-a[1])*ky,L2=dx*dx+dy*dy;let t=L2?-(ax*dx+ay*dy)/L2:0;t=Math.max(0,Math.min(1,t));const d=Math.hypot(ax+dx*t,ay+dy*t);if(d>md)continue;const c=d+(h!=null&&Math.abs(i-h)>200?25:0);if(c<bc){bc=c;best={i,t,d,p:[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}}}}return best}
+window.__snap=(lon,lat,md)=>{const sn=snapPt([lon,lat],md||50);if(!sn)return null;sn.brg=brg(RT.ll[sn.i],RT.ll[sn.i+1]);return sn};
 function drawTrk(){drawTrkSeg()}
 drawTrk();
 function logTrk(c){if((c.accuracy==null?99:c.accuracy)>60)return;const p=[+c.longitude.toFixed(5),+c.latitude.toFixed(5)],l=TRK[TRK.length-1];
  if(l&&hav(l,p)<35)return;if(l&&hav(l,p)>300){TRK.push(null)}TRK.push(p);if(TRK.length>30000)TRK=TRK.slice(-30000);
  try{localStorage.setItem('nztrk',JSON.stringify(TRK))}catch(e){}drawTrkSeg()}
-function drawTrkSeg(){let d='',pen=false,lq=null;for(const q of TRK){if(!q){pen=false;lq=null;continue}if(lq&&hav(lq,q)>300)pen=false;const w=P(q);d+=(pen?'L':'M')+w[0].toFixed(2)+' '+w[1].toFixed(2);pen=true;lq=q}pTrk.setAttribute('d',d)}
+function drawTrkSeg(){if(SNC.rt!==RT||SNC.f!==TRK[0]){SNC.rt=RT;SNC.f=TRK[0];SNC.a=[]}
+ let d='',pen=false,lq=null,ls=null;const W=q=>{const w=P(q);return w[0].toFixed(2)+' '+w[1].toFixed(2)};
+ for(let j=0;j<TRK.length;j++){const q=TRK[j];if(!q){pen=false;lq=null;ls=null;continue}if(lq&&hav(lq,q)>300){pen=false;ls=null}
+  let sn=SNC.a[j];if(sn===undefined){sn=RT?snapPt(q,50,ls?ls.i:null):null;SNC.a[j]=sn||0}
+  if(pen&&sn&&ls&&sn.i>=ls.i&&sn.i-ls.i<=80)for(let m=ls.i+1;m<=sn.i;m++)d+='L'+W(RT.ll[m]);
+  d+=(pen?'L':'M')+W(sn?sn.p:q);pen=true;lq=q;ls=sn||null}
+ pTrk.setAttribute('d',d);pTrkC.setAttribute('d',d)}
 drawTrkSeg();
 let lastLeg='';
-function drawLeg(ui,si){if(!RT)return;const key=ui+'-'+si;if(key===lastLeg)return;lastLeg=key;
- const a=RT.ll;if(ui==null){pLeg.setAttribute('d','');pDone.setAttribute('d','');pRest.setAttribute('d',dOf(a.filter((_,i)=>i%2===0)));return}
- pDone.setAttribute('d',ui>0?dOf(a.slice(0,ui+1).filter((_,i,x)=>i%2===0||i===x.length-1)):'');
- const e=si!=null&&si>ui?si:ui;pLeg.setAttribute('d',e>ui?dOf(a.slice(ui,e+1)):'');pRest.setAttribute('d',dOf(a.slice(e).filter((_,i)=>i%2===0)))}
+function drawLeg(ui,si){if(!RT)return;if(SNC.rt!==RT)drawTrkSeg();const vs=pos&&ui!=null?snapPt([pos.lon,pos.lat],50,ui):null;const key=ui+'-'+si+'-'+(vs?vs.i+'.'+Math.round(vs.t*10):'');if(key===lastLeg)return;lastLeg=key;
+ const a=RT.ll;if(ui==null){pLeg.setAttribute('d','');pDone.setAttribute('d','');pDoneC.setAttribute('d','');pRest.setAttribute('d',dOf(a.filter((_,i)=>i%2===0)));return}
+ {const dd=ui>0?dOf(a.slice(0,ui+1).filter((_,i,x)=>i%2===0||i===x.length-1)):'';pDone.setAttribute('d',dd);pDoneC.setAttribute('d',dd)}
+ const e=si!=null&&si>ui?si:ui;pLeg.setAttribute('d',e>ui?dOf(vs&&vs.i>=ui-3&&vs.i<e?[vs.p,...a.slice(vs.i+1,e+1)]:a.slice(ui,e+1)):'');pRest.setAttribute('d',dOf(a.slice(e).filter((_,i)=>i%2===0)))}
 function setNext(best,dist){const i=best?LM.indexOf(best):-1;
  pinItems.forEach((it,j)=>it.g.classList.toggle('nextpin',j===i));
  window.__next=best?{n:best.n,c:best.c,d:best.d,dist}:null;wzb.style.display=best?'':'none';
@@ -1456,6 +1483,7 @@ body.tmap #nowsec,body.tmap #idxsec{display:none!important}
 #nzmap .rleg{stroke:#ff7a1a;stroke-width:7.5}
 #nzmap .rtk{stroke:#5c6066;stroke-width:6.5;opacity:.95}
 #nzmap .rdone{stroke:#5c6066;stroke-width:6}
+#nzmap .rcas{stroke:light-dark(#bdc797,#24302b);stroke-width:30;opacity:0}#nzmap[data-zl="1"] .rcas,#nzmap[data-zl="2"] .rcas{opacity:1}
 @keyframes npulse{0%{stroke-width:2;r:9}70%{stroke-width:7;r:15}100%{stroke-width:2;r:9}}
 #nzmap .pin.nextpin circle{fill:#ff7a1a!important;stroke:#fff;animation:npulse 1.6s ease-in-out infinite}
 #navbar .wzb{pointer-events:auto;border:0;border-radius:12px;background:#33ccff;color:#06283d;font:800 14px Inter,sans-serif;padding:9px 11px;white-space:nowrap;cursor:pointer}
