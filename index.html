@@ -49,7 +49,7 @@ header p{color:#cfe3dc;margin:10px 0 0;max-width:62ch}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 header h1{font-size:clamp(32px,5vw,50px)}
 </style>
-<section id="nowsec"><div class="wrap"><div class="appv">App v0.30 · 28 dic 2026</div><div class="nowc" id="nowc"></div></div></section>
+<section id="nowsec"><div class="wrap"><div class="appv">App v0.31 · 29 dic 2026</div><div class="nowc" id="nowc"></div></div></section>
 <section id="idxsec"><div class="wrap"><h2 class="ih">Índice</h2><div class="idx" id="idx"></div><div class="idx idx2" id="idx2"></div></div></section>
 <header>
 <div class="wrap">
@@ -1538,11 +1538,14 @@ function exportJSON(){const o={app:'NZ Viaje',json:1,ayuda:'Puedes pegar el arch
  o.paradas=(window.__LMref||[]).map(s=>{const p={};for(const k in s)if(!['xy','D','fx','on','_u','_mv'].includes(k))p[k]=s[k];const o0=(window.__LM0||[]).find(x=>x.n===s.n);if(!s._u&&o0&&o0.c)p.c=o0.c.slice();return p});
  o.pendientes=$$('ul.todo li').map(li=>li.classList.contains('o')?{texto:li.innerHTML,opcional:true}:li.innerHTML);
  o.alojamientos=$$('.hotels .hotel').map(h=>({html:h.innerHTML}));
+ const IT=window.__IT||{};if(IT.gastos)o.gastos=IT.gastos;if(IT.efectivo)o.efectivo=IT.efectivo;
  return JSON.stringify(o,null,1)}
 // ---------- validar y unir
 const RXD=/^\d{1,2}(\s*(–|-|al)\s*\d{1,2})?\s+(dic|ene)$/,RXT=/^\d{1,2}\s+(dic|ene)\b/i;
 function validate(j){const E=[];if(!j||typeof j!=='object'||Array.isArray(j))return ['El JSON tiene que ser un objeto { … }'];
- const known=['app','json','ayuda','dias','resumen','paradas','pendientes','alojamientos'];for(const k in j)if(!known.includes(k))E.push(`Clave desconocida: "${k}"`);
+ const known=['app','json','ayuda','dias','resumen','paradas','pendientes','alojamientos','gastos','efectivo','cargado'];for(const k in j)if(!known.includes(k))E.push(`Clave desconocida: "${k}"`);
+ if(j.gastos!=null){if(!Array.isArray(j.gastos))E.push('"gastos" tiene que ser una lista [ … ]');else j.gastos.forEach((g,i)=>{if(!g||typeof g!=='object'||!g.concepto)E.push(`gastos[${i}]: falta "concepto"`);else if(typeof g.monto!=='number')E.push(`gastos ${g.concepto}: "monto" tiene que ser un número, sin comillas`)})}
+ if(j.efectivo!=null&&(typeof j.efectivo!=='object'||typeof j.efectivo.nzd!=='number'))E.push('"efectivo" tiene que ser como {"aud":1000,"nzd":1100}');
  (j.dias||[]).forEach((d,i)=>{if(!d||!RXD.test(d.fecha||''))E.push(`dias[${i}]: "fecha" tiene que ser como "28 dic"`);else if(!d.quitar&&!Array.isArray(d.pasos))E.push(`dias ${d.fecha}: falta "pasos" [ … ]`);
   (d&&d.pasos||[]).forEach((p,k)=>{if(!p||typeof p!=='object')E.push(`dias ${d.fecha}, paso ${k+1}: no es un objeto`);else if(p.texto==null)E.push(`dias ${d.fecha}, paso ${k+1}: falta "texto"`)})});
  const names=new Set((window.__LM0||[]).map(s=>s.n));
@@ -1557,7 +1560,7 @@ function validate(j){const E=[];if(!j||typeof j!=='object'||Array.isArray(j))ret
 function merge(a,b){const o=Object.assign({},a||{});const by=(x,y,k)=>{const m=new Map();for(const v of (x||[]))m.set(v[k],v);for(const v of (y||[]))m.set(v[k],v);return [...m.values()]};
  if(b.dias)o.dias=by(o.dias,b.dias,'fecha');if(b.resumen)o.resumen=by(o.resumen,b.resumen,'fecha');
  if(b.paradas){const m=new Map();for(const v of (o.paradas||[]))m.set(v.n,v);for(const v of b.paradas)m.set(v.n,v.quitar?{n:v.n,quitar:true}:Object.assign({},m.get(v.n)&&!m.get(v.n).quitar?m.get(v.n):{},v));o.paradas=[...m.values()]}
- if(b.pendientes)o.pendientes=b.pendientes;if(b.alojamientos)o.alojamientos=b.alojamientos;o.cargado=new Date().toISOString();delete o.ayuda;delete o.app;return o}
+ if(b.pendientes)o.pendientes=b.pendientes;if(b.alojamientos)o.alojamientos=b.alojamientos;if(b.gastos)o.gastos=b.gastos;if(b.efectivo)o.efectivo=b.efectivo;o.cargado=new Date().toISOString();delete o.ayuda;delete o.app;return o}
 function parseErr(txt,e){const m=String(e.message||e).match(/position (\d+)/);let where='';if(m){const pos=+m[1],pre=txt.slice(0,pos),ln=pre.split('\n').length,col=pos-pre.lastIndexOf('\n');where=` (línea ${ln}, columna ${col})`}
  return 'El texto no es un JSON válido'+where+'. Revisa comas, comillas "rectas" y llaves.'}
 // ---------- UI
@@ -1712,9 +1715,10 @@ function apply(){
   ['31 dic: '+L('d31'),get('d31')==='milford'?'~500 p/p, por confirmar':get('d31')==='teanau'?'diésel ~560 km':get('d31')==='circuito'?'diésel ~280 km':'—',c('d31')],
   ['Año Nuevo: '+L('ny'),'Rhythm & Alps 240 p/p',c('ny')],['1 ene: '+L('e1'),get('e1')==='clay'?'caja de honestidad':'—',c('e1')],
   ['Taimana, 2 noches','~180 la noche',359],['Rustic Alpine Hut, 1 noche','200',200],['Noche cerca del aeropuerto','~96',96],['Auto 1 al 5 ene','estimado',300]];
- const fix=1769,sub=rows.reduce((a,r)=>a+r[2],0),tot=fix+sub,aud=Math.round(tot*.82/5)*5,fm=n=>n.toLocaleString('es-CL');
+ const GX=((window.__IT||{}).gastos||[]).filter(g=>g&&typeof g.monto==='number'),xg=GX.reduce((a,g)=>a+g.monto,0);
+ const fix=1769,sub=rows.reduce((a,r)=>a+r[2],0),tot=fix+sub+xg,aud=Math.round(tot*.82/5)*5,fm=n=>n.toLocaleString('es-CL');
  const t=document.getElementById('plantab');
- if(t)t.innerHTML=`<thead><tr><th>Nuestro plan</th><th>Unitario</th><th>Total NZD</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${fm(r[2])}</td></tr>`).join('')}</tbody><tfoot><tr><td>Subtotal elecciones</td><td></td><td>${fm(sub)}</td></tr><tr><td>Total con gasto fijo</td><td></td><td>≈ ${fm(tot)}</td></tr><tr class="aud"><td>Total AUD</td><td></td><td>≈ ${fm(aud)}</td></tr><tr><td>AUD por persona</td><td></td><td>≈ ${fm(Math.round(aud/2/5)*5)}</td></tr></tfoot>`;
+ if(t)t.innerHTML=`<thead><tr><th>Nuestro plan</th><th>Unitario</th><th>Total NZD</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${fm(r[2])}</td></tr>`).join('')}</tbody><tfoot><tr><td>Subtotal elecciones</td><td></td><td>${fm(sub)}</td></tr>${xg?`<tr><td>Gastos extra (solo en este teléfono)</td><td></td><td>${fm(xg)}</td></tr>`:''}<tr><td>Total con gasto fijo</td><td></td><td>≈ ${fm(tot)}</td></tr><tr class="aud"><td>Total AUD</td><td></td><td>≈ ${fm(aud)}</td></tr><tr><td>AUD por persona</td><td></td><td>≈ ${fm(Math.round(aud/2/5)*5)}</td></tr></tfoot>`;
  const k=document.getElementById('plankpi');
  if(k)k.innerHTML=`<div class="kpi"><b>AUD ${fm(aud)}</b><span>nuestro plan, 2 adultos</span></div><div class="kpi"><b>AUD ${fm(Math.round(aud/2/5)*5)}</b><span>por persona</span></div><div class="kpi"><b>NZD ${fm(tot)}</b><span>total en NZD</span></div>`;
  window.__nowBuild&&__nowBuild()}
@@ -1786,5 +1790,17 @@ function run(){const ht=document.querySelector('.hotels');if(ht)BK.slice().rever
 run();document.addEventListener('DOMContentLoaded',run)})();
 </script>
 <style>.bkok{margin-top:6px;padding:6px 10px;border-radius:8px;background:#2e7d321f;color:light-dark(#1b5e20,#8fe39a);font-weight:600;font-size:14.5px}</style>
+<script>
+(()=>{const IT=window.__IT||{},G=(IT.gastos||[]).filter(g=>g&&typeof g.monto==='number'),EF=IT.efectivo;if(!G.length&&!EF)return;
+ const fm=n=>Math.round(n).toLocaleString('es-CL'),es=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ function run(){const h=[...document.querySelectorAll('h2')].find(x=>x.textContent.startsWith('Presupuesto'));if(!h||document.getElementById('gxbox'))return;
+  const two=h.parentNode.querySelector('.two')||h;const d=document.createElement('div');d.id='gxbox';d.className='tablebox';
+  let html='';
+  if(G.length)html+=`<table class="budget stack"><thead><tr><th>Gastos extra · solo en este teléfono</th><th>Medio</th><th>Total NZD</th></tr></thead><tbody>${G.map(g=>`<tr><td>${es(g.concepto)}${g.fecha?' · '+es(g.fecha):''}</td><td>${g.medio==='efectivo'?'💵 efectivo':'💳 tarjeta'}</td><td>${fm(g.monto)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total extra</td><td></td><td>${fm(G.reduce((a,g)=>a+g.monto,0))}</td></tr></tfoot></table>`;
+  if(EF){const gas=G.filter(g=>g.medio==='efectivo').reduce((a,g)=>a+g.monto,0),q=EF.nzd-gas;
+   html+=`<div class="kpis bk" style="margin-top:12px"><div class="kpi"><b>NZD ${fm(q)}</b><span>efectivo que queda</span></div><div class="kpi"><b>NZD ${fm(EF.nzd)}</b><span>efectivo inicial${EF.aud?' (de AUD '+fm(EF.aud)+')':''}</span></div><div class="kpi"><b>NZD ${fm(gas)}</b><span>pagado en efectivo</span></div></div>`}
+  d.innerHTML=html;two.after(d)}
+ run();document.addEventListener('DOMContentLoaded',run)})();
+</script>
 </body>
 </html>
