@@ -49,7 +49,7 @@ header p{color:#cfe3dc;margin:10px 0 0;max-width:62ch}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 header h1{font-size:clamp(32px,5vw,50px)}
 </style>
-<section id="nowsec"><div class="wrap"><div class="appv">App v0.29 · 28 dic 2026</div><div class="nowc" id="nowc"></div></div></section>
+<section id="nowsec"><div class="wrap"><div class="appv">App v0.30 · 28 dic 2026</div><div class="nowc" id="nowc"></div></div></section>
 <section id="idxsec"><div class="wrap"><h2 class="ih">Índice</h2><div class="idx" id="idx"></div><div class="idx idx2" id="idx2"></div></div></section>
 <header>
 <div class="wrap">
@@ -978,7 +978,7 @@ if(tgt){const hb=document.createElement('button');hb.id='hoyb';hb.textContent='H
 // night mode
 function night(){const h=new Date().getHours();if(h>=21||h<6)document.documentElement.dataset.theme='dark';else delete document.documentElement.dataset.theme}
 night();setInterval(night,600000);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(r=>{const hook=w=>{if(!w||!had)return;window.__updPause=1;w.addEventListener('statechange',()=>{if(w.state==='redundant')window.__updPause=0})};hook(r.installing);r.addEventListener('updatefound',()=>hook(r.installing));setInterval(()=>r.update().catch(()=>{}),30*60*1000)}).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||rl)return;rl=true;location.reload()})};
 })();
 
 
@@ -1628,7 +1628,7 @@ async function run(){let TM;try{TM=await (await fetch('tiles/tiles.json')).json(
  try{const pf=window.__tilePri&&__tilePri();if(pf){const pk=new Map(hiT.map(q=>[q,pf(q[0],q[1])]));hiT.sort((a,b)=>pk.get(a)-pk.get(b))}}catch(e){}
  const urls=[...lowU.map(q=>'tiles/'+q[0]+'/'+q[1]+'.webp'),...dem,...hiT.map(q=>'tiles/'+q[0]+'/'+q[1]+'.webp')];
  let done=0,fail=0;const tot=urls.length;const show=()=>{el.style.display='block';el.textContent='Mapa sin internet: '+Math.floor(done/tot*100)+'%'};show();
- let i=0;const zz=ms=>new Promise(r=>setTimeout(r,ms));async function worker(){while(i<urls.length){while(document.visibilityState==='hidden'){el.textContent='Mapa sin internet: '+Math.floor(done/tot*100)+'% · sigue al abrir la app';await zz(3000)}const u=urls[i++];try{if(!(await cache.match(u))){const r=await fetch(u);if(r.ok)await cache.put(u,r);else fail++}}catch(e){fail++}done++;if(done%20===0)show()}}
+ let i=0;const zz=ms=>new Promise(r=>setTimeout(r,ms));async function worker(){while(i<urls.length){while(window.__updPause)await zz(1000);while(document.visibilityState==='hidden'){el.textContent='Mapa sin internet: '+Math.floor(done/tot*100)+'% · sigue al abrir la app';await zz(3000)}const u=urls[i++];try{if(!(await cache.match(u))){const r=await fetch(u);if(r.ok)await cache.put(u,r);else fail++}}catch(e){fail++}done++;if(done%20===0)show()}}
  await Promise.all([1,2,3,4].map(worker));
  if(!fail){try{localStorage.setItem(key,'1')}catch(e){}el.textContent='Mapa sin internet: listo';setTimeout(()=>el.style.display='none',2500)}else{el.textContent='Mapa sin internet: incompleto, se reintenta al abrir';setTimeout(()=>el.style.display='none',4000)}}
  addEventListener('load',()=>setTimeout(run,1500));})();
