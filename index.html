@@ -49,7 +49,7 @@ header p{color:#cfe3dc;margin:10px 0 0;max-width:62ch}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 header h1{font-size:clamp(32px,5vw,50px)}
 </style>
-<section id="nowsec"><div class="wrap"><div class="appv">App v0.27 · 28 dic 2026</div><div class="nowc" id="nowc"></div></div></section>
+<section id="nowsec"><div class="wrap"><div class="appv">App v0.28 · 28 dic 2026</div><div class="nowc" id="nowc"></div></div></section>
 <section id="idxsec"><div class="wrap"><h2 class="ih">Índice</h2><div class="idx" id="idx"></div><div class="idx idx2" id="idx2"></div></div></section>
 <header>
 <div class="wrap">
@@ -1776,5 +1776,16 @@ function run(){document.querySelectorAll('.sd').forEach(sd=>{const h=sd.querySel
  (o.red||[]).forEach(m=>sd.querySelectorAll('li').forEach(li=>{if(li.textContent.includes(m))li.classList.add('dif')}))})}
 run();document.addEventListener('DOMContentLoaded',run)})();
 </script>
+<script>
+(()=>{const BK=[
+{k:'6578897',h:'<b>Camping DOC Lake Māhinapua</b><p>10 km al sur de Hokitika, Lake Māhinapua Access Road (frente al hotel) · 28 al 29 dic (1 noche) · 2 adultos · Pagado, NZ$36 · Confirmación 6578897 · Sitio a elección al llegar · Check-in 2 a 8pm, salida 10am</p>'},
+{k:'6579317',h:'<b>Camping DOC Otto/MacDonalds, lago Mapourika</b><p>MacDonalds Creek, Unpowered Large Vehicles · <b>Site 27</b> · 29 al 30 dic (1 noche) · 2 adultos · Pagado, NZ$36 · Confirmación 6579317 · Check-in desde las 2pm, salida 10am</p>'}];
+function run(){const ht=document.querySelector('.hotels');if(ht)BK.slice().reverse().forEach(b=>{if(!ht.textContent.includes(b.k)){const d=document.createElement('div');d.className='hotel';d.innerHTML=b.h;ht.prepend(d)}});
+ document.querySelectorAll('.todo li').forEach(li=>{if(/Mapourika/i.test(li.textContent)&&/reservar/i.test(li.textContent))li.remove()});
+ document.querySelectorAll('.sd').forEach(sd=>{const h=sd.querySelector('h3');if(!h||!h.textContent.startsWith('29 dic ·')||sd.dataset.bk)return;sd.dataset.bk=1;
+  const li=[...sd.querySelectorAll('li')].reverse().find(l=>/Mapourika/i.test(l.textContent));const d=document.createElement('div');d.className='bkok';d.innerHTML='✅ Reservado: lago Mapourika, MacDonalds Creek, <b>Site 27</b> · Confirmación 6579317 · check-in desde las 2pm';(li?li.querySelector('span:last-child')||li:h).append(d)})}
+run();document.addEventListener('DOMContentLoaded',run)})();
+</script>
+<style>.bkok{margin-top:6px;padding:6px 10px;border-radius:8px;background:#2e7d321f;color:light-dark(#1b5e20,#8fe39a);font-weight:600;font-size:14.5px}</style>
 </body>
 </html>
