@@ -49,7 +49,7 @@ header p{color:#cfe3dc;margin:10px 0 0;max-width:62ch}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 header h1{font-size:clamp(32px,5vw,50px)}
 </style>
-<section id="nowsec"><div class="wrap"><div class="appv">App v0.22 · 28 dic 2026</div><div class="nowc" id="nowc"></div></div></section>
+<section id="nowsec"><div class="wrap"><div class="appv">App v0.23 · 28 dic 2026</div><div class="nowc" id="nowc"></div></div></section>
 <section id="idxsec"><div class="wrap"><h2 class="ih">Índice</h2><div class="idx" id="idx"></div><div class="idx idx2" id="idx2"></div></div></section>
 <header>
 <div class="wrap">
@@ -801,12 +801,12 @@ const rov=el('g',{id:'rtov'});locals.parentNode.insertBefore(rov,locals);
 const pDone=el('path',{class:'rdone'},rov),pTrk=el('path',{class:'rtk'},rov),pRest=el('path',{class:'rrest'},rov),pLeg=el('path',{class:'rleg'},rov);
 let TRK=[];try{TRK=JSON.parse(localStorage.getItem('nztrk')||'[]')}catch(e){}
 const dOf=a=>{let d='';for(let i=0;i<a.length;i++){const w=P(a[i]);d+=(i?'L':'M')+w[0].toFixed(2)+' '+w[1].toFixed(2)}return d};
-function drawTrk(){pTrk.setAttribute('d',TRK.length>1?dOf(TRK):'')}
+function drawTrk(){drawTrkSeg()}
 drawTrk();
 function logTrk(c){if((c.accuracy==null?99:c.accuracy)>60)return;const p=[+c.longitude.toFixed(5),+c.latitude.toFixed(5)],l=TRK[TRK.length-1];
- if(l&&hav(l,p)<35)return;if(l&&hav(l,p)>5000){TRK.push(null)}TRK.push(p);if(TRK.length>30000)TRK=TRK.slice(-30000);
+ if(l&&hav(l,p)<35)return;if(l&&hav(l,p)>300){TRK.push(null)}TRK.push(p);if(TRK.length>30000)TRK=TRK.slice(-30000);
  try{localStorage.setItem('nztrk',JSON.stringify(TRK))}catch(e){}drawTrkSeg()}
-function drawTrkSeg(){let d='',pen=false;for(const q of TRK){if(!q){pen=false;continue}const w=P(q);d+=(pen?'L':'M')+w[0].toFixed(2)+' '+w[1].toFixed(2);pen=true}pTrk.setAttribute('d',d)}
+function drawTrkSeg(){let d='',pen=false,lq=null;for(const q of TRK){if(!q){pen=false;lq=null;continue}if(lq&&hav(lq,q)>300)pen=false;const w=P(q);d+=(pen?'L':'M')+w[0].toFixed(2)+' '+w[1].toFixed(2);pen=true;lq=q}pTrk.setAttribute('d',d)}
 drawTrkSeg();
 let lastLeg='';
 function drawLeg(ui,si){if(!RT)return;const key=ui+'-'+si;if(key===lastLeg)return;lastLeg=key;
@@ -1716,6 +1716,7 @@ body.tmap .mctl #znorth{position:absolute;right:12px;bottom:56px;width:53px!impo
 body.tmap .mctl #znorth svg{width:53px;height:53px}
 #offl{bottom:calc(var(--tabh) + 64px)!important}
 body.tit #offl{bottom:calc(var(--tabh) + 16px)!important;left:70px!important}
+body.tmap .mside{top:calc(118px + env(safe-area-inset-top))!important}
 #zfd{display:none}
 body.tmap #zfd{display:flex;position:absolute;right:15px;bottom:136px;width:46px;height:210px;flex-direction:column;align-items:center;justify-content:space-between;z-index:6;touch-action:none;cursor:ns-resize}
 #zfd::before{content:"";position:absolute;left:11px;right:12px;top:0;bottom:0;border-radius:12px;background:rgba(31,35,40,.85);z-index:-1}
