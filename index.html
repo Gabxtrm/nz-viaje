@@ -32,7 +32,7 @@ td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 .ld{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:#f5c518;box-shadow:0 0 0 1.5px #b8860b inset;vertical-align:-.05em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:700px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:12px;font-weight:600}.stack td:empty{display:none}}
-</style>
+body.trop #zfd,body.trop #znorth,body.trop #tabbar,body.trop #offl{transform:translateY(calc(-1 * var(--trh,160px) - 6px));transition:transform .25s}#zfd,#znorth,#tabbar,#offl{transition:transform .25s}#trp .tr3 .tall{margin-right:8px}</style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -49,7 +49,7 @@ header p{color:#cfe3dc;margin:10px 0 0;max-width:62ch}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 header h1{font-size:clamp(32px,5vw,50px)}
 </style>
-<section id="nowsec"><div class="wrap"><div class="appv">App v0.33 · 29 dic 2026</div><div class="nowc" id="nowc"></div></div></section>
+<section id="nowsec"><div class="wrap"><div class="appv">App v0.34 · 29 dic 2026</div><div class="nowc" id="nowc"></div></div></section>
 <section id="idxsec"><div class="wrap"><h2 class="ih">Índice</h2><div class="idx" id="idx"></div><div class="idx idx2" id="idx2"></div></div></section>
 <header>
 <div class="wrap">
@@ -364,7 +364,7 @@ function buildLocals(){
 let PH=null;const phReady=fetch('photos.json').then(r=>r.json()).then(j=>PH=j).catch(()=>null);
 const blobC={};function phURL(f){return blobC[f]||(blobC[f]=fetch(f).then(r=>r.blob()).then(b=>URL.createObjectURL(b)))}
 function phFill(root){root.querySelectorAll('img[data-f]').forEach(im=>phURL(im.dataset.f).then(u=>{im.src=u}))}
-function phList(kind,i){if(!PH||!PH[kind])return [];if(kind!=='lm')return PH[kind][i]||[];const L=window.__LMref,st=L&&L[i];if(!st)return [];if(PH.n&&PH.n[st.n])return PH.n[st.n];const j=(window.__LM0||[]).findIndex(x=>x.n===st.n);return j>=0&&PH.lm[j]||[]}
+function phList(kind,i){if(!PH||!PH[kind])return [];if(kind!=='lm')return PH[kind][i]||[];const L=window.__LMref,st=L&&L[i];if(!st)return [];return PH.n&&PH.n[st.n]||[]}
 function phCap(p){const lic=p.l&&p.l!=='ver licencia';return `Foto: ${esc(p.a||'Wikimedia Commons')}${lic?' · '+esc(p.l):''} · <a href="${p.u}" target="_blank" rel="noopener">${lic?'fuente':'autor y licencia'}</a>`}
 function galHTML(L){if(!L.length)return '';return `<figure class="gal"><img class="big" alt="" data-f="${L[0].f}">${L.length>1?`<div class="th">${L.map((p,k)=>`<img alt="Foto ${k+1}" data-f="${p.f}" data-k="${k}"${k?'':' class="on"'}>`).join('')}</div>`:''}<figcaption>${phCap(L[0])}</figcaption></figure>`}
 function galWire(root,L){const g=root.querySelector('.gal');if(!g)return;phFill(g);const big=g.querySelector('.big'),cap=g.querySelector('figcaption');
@@ -555,10 +555,23 @@ c3b.onclick=()=>{if(!V.o)return;if(V.cmode!==1){const [h,src]=travelHead();V.cmo
 function c3frame(w,h){c3b.querySelector('.nd').setAttribute('transform',`rotate(${-camHead()})`);c3b.querySelector('.c3t').textContent=V.cmode===1?(V.c3src==='GPS'?'Hacia donde van':'Sentido de la ruta'):'Norte';
  v3van.style.display='none';vanStep()}
 function hB(x,z){const n=V.n,km=V.km,hv=V.hv;let fx=(x/km+.5)*(n-1),fz=(z/km+.5)*(n-1);fx=Math.max(0,Math.min(n-1.001,fx));fz=Math.max(0,Math.min(n-1.001,fz));const c=Math.floor(fx),r=Math.floor(fz),u=fx-c,w=fz-r,H=(rr,cc)=>hv[rr*n+cc];return(H(r,c)*(1-u)*(1-w)+H(r,c+1)*u*(1-w)+H(r+1,c)*(1-u)*w+H(r+1,c+1)*u*w)/1000*1.8}
-function vanMesh(){if(V.van)return V.van;const tc=document.createElement('canvas');tc.width=64;tc.height=128;const t=tc.getContext('2d');
- t.fillStyle='#efe4c8';t.fillRect(0,0,64,128);t.fillStyle='#d6c79f';t.fillRect(4,0,56,18);t.fillStyle='#33434d';t.fillRect(8,18,48,12);t.fillStyle='#7a4a22';t.fillRect(0,36,9,88);t.fillRect(55,36,9,88);t.fillStyle='#c37b2c';t.fillRect(10,36,4,88);t.fillRect(50,36,4,88);t.fillStyle='#1a73e8';t.beginPath();t.moveTo(32,1);t.lineTo(42,10);t.lineTo(22,10);t.fill();t.strokeStyle='#3a2a1a';t.lineWidth=4;t.strokeRect(2,2,60,124);
- const tex=new THREE.CanvasTexture(tc),side=new THREE.MeshLambertMaterial({color:0xe6d9b8}),top=new THREE.MeshLambertMaterial({map:tex}),front=new THREE.MeshLambertMaterial({color:0x33434d});
- const g=new THREE.Mesh(new THREE.BoxGeometry(2.3,2.6,7),[side,side,top,side,side,front]);g.geometry.translate(0,1.3,0);g.rotation.order='YXZ';V.s.add(g);V.van=g;return g}
+function vanMesh(){if(V.van)return V.van;const M=c=>new THREE.MeshLambertMaterial({color:c}),g=new THREE.Group();
+ const add=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);g.add(m);return m};
+ const cream=M(0xefe4c8),glass=M(0x2b3a44),tyre=M(0x1b1b1b),stripe=M(0xc37b2c),lamp=new THREE.MeshBasicMaterial({color:0xfff1b0}),tail=new THREE.MeshBasicMaterial({color:0xd9332b});
+ add(new THREE.BoxGeometry(2.3,2.5,4.9),cream,0,1.75,1.05);
+ add(new THREE.BoxGeometry(2.3,1.6,2.1),cream,0,1.3,-2.45);
+ const ws=add(new THREE.BoxGeometry(2.1,1.0,.12),glass,0,2.15,-2.0);ws.rotation.x=-.5;
+ add(new THREE.BoxGeometry(2.34,.7,3.6),glass,0,2.25,1.0);
+ add(new THREE.BoxGeometry(2.34,.6,1.0),glass,0,1.85,-2.35);
+ add(new THREE.BoxGeometry(2.34,.18,6.9),stripe,0,1.1,-.05);
+ add(new THREE.BoxGeometry(2.0,.35,.1),glass,0,.9,-3.52);
+ for(const x of [-.75,.75])add(new THREE.BoxGeometry(.4,.22,.06),lamp,x,1.25,-3.52);
+ for(const x of [-.95,.95])add(new THREE.BoxGeometry(.25,.5,.06),tail,x,1.6,3.52);
+ add(new THREE.BoxGeometry(1.7,.75,.06),glass,0,2.35,3.52);add(new THREE.BoxGeometry(2.0,.12,.08),stripe,0,1.1,3.52);
+ add(new THREE.BoxGeometry(.9,.18,1.1),M(0xb9ad8f),0,3.08,1.6);add(new THREE.BoxGeometry(.7,.14,.7),M(0x9a9078),0,3.06,-.4);
+ const wg=new THREE.CylinderGeometry(.5,.5,.35,12);wg.rotateZ(Math.PI/2);
+ for(const x of [-1.05,1.05])for(const z of [-2.4,2.3])add(wg,tyre,x,.5,z);
+ g.rotation.order='YXZ';V.s.add(g);V.van=g;return g}
 function vanStep(){const ns=window.__navstate&&__navstate(),g=vanMesh();let ok=false;
  if(ns&&ns.lon!=null&&V.hv){let lon=ns.lon,lat=ns.lat,hd=ns.hd!=null?ns.hd:(ns.hdAny||0);const sn=window.__snap&&__snap(lon,lat,300);
   if(sn){lon=sn.p[0];lat=sn.p[1];let b=sn.brg;if(ns.hd!=null&&Math.abs(((ns.hd-b+540)%360)-180)>100)b=(b+180)%360;hd=b}
@@ -896,25 +909,28 @@ const tq=c=>trp.querySelector(c),TI=tq('.ti'),TD=tq('.td');let TO=[],TSel=0;
 const dOfL=a=>{let d='';for(let i=0;i<a.length;i++){const w=P(a[i]);d+=(i?'L':'M')+w[0].toFixed(2)+' '+w[1].toFixed(2)}return d};
 const hm2=t=>{const d=new Date(t);let h=d.getHours(),m=d.getMinutes();const ap=h>=12?'pm':'am';h=h%12||12;return h+':'+String(m).padStart(2,'0')+ap};
 function legPts(a,b){const sa=RT&&RT.sidx[a],sb=RT&&RT.sidx[b];if(RT&&sa!=null&&sb!=null&&sb>sa)return RT.ll.slice(sa,sb+1);return[LM[a].c,LM[b].c]}
-function trShow(){const n=TO.length-1;if(n<1){TI.innerHTML='<b>Sin tramos</b>';return}TSel=Math.max(0,Math.min(n-1,TSel));const a=TO[TSel],b=TO[TSel+1],d=legDist(a,b),mins=Math.max(1,Math.round(d/1000/48*60)),day=(LM[b].d||'').split('·')[0].trim();
+const islOf=i=>{const c=LM[i]&&LM[i].c;return c&&c[1]<-40.5&&c[0]<174.3?'S':'N'};
+function trFit(pts){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of pts){const w=P(q);x0=Math.min(x0,w[0]);x1=Math.max(x1,w[0]);y0=Math.min(y0,w[1]);y1=Math.max(y1,w[1])}
+ const top=96,ph=trp.offsetHeight+86,aw=SW*.8,ah=Math.max(120,(SH-top-ph)*.78),kk=Math.min(kmax,aw/Math.max(1e-3,x1-x0),ah/Math.max(1e-3,y1-y0));
+ animTo(Math.max(kmin,kk),(x0+x1)/2,(y0+y1)/2,OX+SW/2,OY+top+(SH-top-ph)/2)}
+function trShow(all){const n=TO.length-1;if(n<1){TI.innerHTML='<b>Sin tramos</b>';return}TSel=Math.max(0,Math.min(n-1,TSel));const a=TO[TSel],b=TO[TSel+1],d=legDist(a,b),mins=Math.max(1,Math.round(d/1000/48*60)),day=(LM[b].d||'').split('·')[0].trim();
  const dur=mins<60?`~${mins} min`:`~${Math.floor(mins/60)} h ${String(mins%60).padStart(2,'0')}`;const on=LF&&LF.a===a&&LF.b===b;
  TI.innerHTML=`<small>Tramo ${TSel+1} de ${n} · ${esc(day)}${on?' · <i>cargado</i>':''}</small><b>${esc(LM[a].n)} → ${esc(LM[b].n)}</b><span>${fmt(d)} · ${dur} · llegada plan ${hm2(lmTime(LM[b]))}</span>`;
  tq('.twz').href=`https://waze.com/ul?ll=${LM[b].c[1]},${LM[b].c[0]}&navigate=yes`;
  const days=[...new Set(TO.map(i=>(LM[i].d||'').split('·')[0].trim()))];TD.innerHTML=days.map(x=>`<option${x===day?' selected':''}>${esc(x)}</option>`).join('');
- tq('.tr3').innerHTML=LF?`<button class="tau">Volver a automático</button><small>Cargado: ${esc(LM[LF.a].n)} → ${esc(LM[LF.b].n)}</small>`:'<small>Automático: sigue la agenda y el GPS</small>';const au=tq('.tau');if(au)au.onclick=()=>{LF=null;try{localStorage.removeItem('nzleg')}catch(e){}lastLeg='';if(pos)near();else timeProgress();trShow()};
- const pts=legPts(a,b);pSel.setAttribute('d',dOfL(pts));
- let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of pts){const w=P(q);x0=Math.min(x0,w[0]);x1=Math.max(x1,w[0]);y0=Math.min(y0,w[1]);y1=Math.max(y1,w[1])}
- const top=96,ph=trp.offsetHeight+86,aw=SW*.8,ah=Math.max(120,(SH-top-ph)*.78),kk=Math.min(kmax,aw/Math.max(1e-3,x1-x0),ah/Math.max(1e-3,y1-y0));
- animTo(Math.max(kmin,kk),(x0+x1)/2,(y0+y1)/2,OX+SW/2,OY+top+(SH-top-ph)/2)}
+ tq('.tr3').innerHTML=`<button class="tall">${all?'Ver este tramo':'Ver todos los tramos'}</button>`+(LF?`<button class="tau">Volver a automático</button><small>Cargado: ${esc(LM[LF.a].n)} → ${esc(LM[LF.b].n)}</small>`:'<small>Automático: sigue la agenda y el GPS</small>');tq('.tall').onclick=()=>trShow(!all);const au=tq('.tau');if(au)au.onclick=()=>{LF=null;try{localStorage.removeItem('nzleg')}catch(e){}lastLeg='';if(pos)near();else timeProgress();trShow(all)};
+ const pts=legPts(a,b);pSel.setAttribute('d',dOfL(pts));trUp();
+ if(all){const isl=islOf(b),A=[];for(let q=0;q<n;q++)if(islOf(TO[q])===isl&&islOf(TO[q+1])===isl)for(const p of legPts(TO[q],TO[q+1]))A.push(p);trFit(A.length?A:pts)}else trFit(pts)}
+function trUp(){document.body.style.setProperty('--trh',trp.offsetHeight+'px')}
 function trOpen(){if(!RT)return;if(follow)setMode(false,false);if(ROT){rotAbout(0,vw/2,vh/2);draw()}TO=legOrd();
  let cur=-1;if(LF){for(let i=0;i<TO.length-1;i++)if(TO[i]===LF.a&&TO[i+1]===LF.b)cur=i}
  if(cur<0&&window.__next){const j=TO.findIndex(i=>LM[i].n===__next.n);if(j>0)cur=j-1}
  if(cur<0){const now=Date.now();const j=TO.findIndex(i=>lmTime(LM[i])>now);cur=j>0?j-1:0}
- TSel=cur;trp.classList.add('on');trb.classList.add('on');document.body.classList.add('trop');trShow()}
+ TSel=cur;trp.classList.add('on');trb.classList.add('on');document.body.classList.add('trop');trShow(true)}
 function trClose(){trp.classList.remove('on');trb.classList.remove('on');document.body.classList.remove('trop');pSel.setAttribute('d','')}
 trb.onclick=e=>{e.stopPropagation();trp.classList.contains('on')?trClose():trOpen()};
-tq('.tp').onclick=()=>{TSel--;trShow()};tq('.tn').onclick=()=>{TSel++;trShow()};
-TD.onchange=()=>{const j=TO.findIndex(i=>(LM[i].d||'').split('·')[0].trim()===TD.value);if(j>=0){TSel=Math.max(0,j-1);if(j===0)TSel=0;trShow()}};
+tq('.tp').onclick=()=>{TSel--;trShow(false)};tq('.tn').onclick=()=>{TSel++;trShow(false)};
+TD.onchange=()=>{const j=TO.findIndex(i=>(LM[i].d||'').split('·')[0].trim()===TD.value);if(j>=0){TSel=Math.max(0,j-1);if(j===0)TSel=0;trShow(false)}};
 tq('.tx').onclick=trClose;
 tq('.tok').onclick=()=>{const a=TO[TSel],b=TO[TSel+1];if(a==null||b==null)return;LF={a,b};try{localStorage.setItem('nzleg',JSON.stringify({a:LM[a].n,b:LM[b].n}))}catch(e){}lastLeg='';trClose();if(pos)near();else timeProgress()};
 
