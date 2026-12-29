@@ -49,7 +49,7 @@ header p{color:#cfe3dc;margin:10px 0 0;max-width:62ch}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 header h1{font-size:clamp(32px,5vw,50px)}
 </style>
-<section id="nowsec"><div class="wrap"><div class="appv">App v0.32 · 29 dic 2026</div><div class="nowc" id="nowc"></div></div></section>
+<section id="nowsec"><div class="wrap"><div class="appv">App v0.33 · 29 dic 2026</div><div class="nowc" id="nowc"></div></div></section>
 <section id="idxsec"><div class="wrap"><h2 class="ih">Índice</h2><div class="idx" id="idx"></div><div class="idx idx2" id="idx2"></div></div></section>
 <header>
 <div class="wrap">
@@ -152,7 +152,7 @@ header h1{font-size:clamp(32px,5vw,50px)}
 .mside .nights li.s{border-left-color:var(--southk)}.mside .nights li.c{border-left-color:var(--cityk)}
 .mside .nights b{display:block;font-size:12px;color:var(--mute)}
 .mdet{display:none;max-height:calc(100% - 100px);border-top:6px solid #1f8a5b}
-.mdet.on{display:block}
+.mdet.on{display:block;-webkit-transform:translateZ(0);transform:translateZ(0);-webkit-overflow-scrolling:touch;isolation:isolate}
 .mdet h3{margin:0 30px 2px 0;font:700 19px/1.2 "Inter Tight",sans-serif}
 .mdet .when{color:var(--mute);margin:0 0 8px}
 .mdet .film{margin:0 0 8px;font-weight:600}
@@ -364,7 +364,7 @@ function buildLocals(){
 let PH=null;const phReady=fetch('photos.json').then(r=>r.json()).then(j=>PH=j).catch(()=>null);
 const blobC={};function phURL(f){return blobC[f]||(blobC[f]=fetch(f).then(r=>r.blob()).then(b=>URL.createObjectURL(b)))}
 function phFill(root){root.querySelectorAll('img[data-f]').forEach(im=>phURL(im.dataset.f).then(u=>{im.src=u}))}
-function phList(kind,i){return PH&&PH[kind]&&PH[kind][i]||[]}
+function phList(kind,i){if(!PH||!PH[kind])return [];if(kind!=='lm')return PH[kind][i]||[];const L=window.__LMref,st=L&&L[i];if(!st)return [];if(PH.n&&PH.n[st.n])return PH.n[st.n];const j=(window.__LM0||[]).findIndex(x=>x.n===st.n);return j>=0&&PH.lm[j]||[]}
 function phCap(p){const lic=p.l&&p.l!=='ver licencia';return `Foto: ${esc(p.a||'Wikimedia Commons')}${lic?' · '+esc(p.l):''} · <a href="${p.u}" target="_blank" rel="noopener">${lic?'fuente':'autor y licencia'}</a>`}
 function galHTML(L){if(!L.length)return '';return `<figure class="gal"><img class="big" alt="" data-f="${L[0].f}">${L.length>1?`<div class="th">${L.map((p,k)=>`<img alt="Foto ${k+1}" data-f="${p.f}" data-k="${k}"${k?'':' class="on"'}>`).join('')}</div>`:''}<figcaption>${phCap(L[0])}</figcaption></figure>`}
 function galWire(root,L){const g=root.querySelector('.gal');if(!g)return;phFill(g);const big=g.querySelector('.big'),cap=g.querySelector('figcaption');
@@ -462,8 +462,8 @@ function focus(i){const s=LM[i],wide=SW>900,aw=wide?SW-360:SW-24,ah=wide?SH-80:S
 const det=document.getElementById('mdet'),side=document.getElementById('mside');
 function open(i){const s=LM[i];const g='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.c[1]+','+s.c[0]);
  const rt=s.D&&s.D.rt?`<p class="rt">🚶 Del estacionamiento (P): <b>${s.D.rt.len} m</b>, ~${Math.max(1,Math.round(s.D.rt.len/75))} min a pie por el camino verde.</p>`:(s.D?'':'<p class="rt">Mapa detallado de esta parada todavía sin datos.</p>');
- const L=phList('lm',i);det.innerHTML=`<button class="x" aria-label="Cerrar">×</button>${galHTML(L)}<h3>${esc(s.n)}</h3><p class="when">${esc(s.d)} · 🚶 ${esc(s.t)}</p>${s.f?`<p class="film"><span class="ld"></span> ${esc(s.f)}</p>`:''}${rt}<h4>Dónde estacionar</h4><p style="margin:0">${esc(s.park)}</p><h4>Cómo moverse</h4><ol>${s.h.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="acts">${regFor(s)?`<button class="z3" data-r="${regFor(s)[0]}">🏔️ Ver en 3D</button>`:''}<button class="zz">Acercar aquí</button><a class="wzl" href="https://waze.com/ul?ll=${s.c[1]},${s.c[0]}&navigate=yes">🚗 Ir con Waze</a><a href="${g}" target="_blank" rel="noopener">Abrir en Google Maps</a></div>`;
- galWire(det,L);det.classList.add('on');side.style.display='none';det.querySelector('.x').onclick=closeDet;det.querySelector('.zz').onclick=()=>focus(i);const z3=det.querySelector('.z3');if(z3)z3.onclick=()=>open3d(z3.dataset.r);det.querySelector('.x').focus()}
+ const L=phList('lm',i);det.innerHTML=`<button class="x" aria-label="Cerrar">×</button>${galHTML(L)}<h3>${esc(s.n)}</h3><p class="when">${esc(s.d||'')}${s.t?' · 🚶 '+esc(s.t):''}</p>${s.f?`<p class="film"><span class="ld"></span> ${esc(s.f)}</p>`:''}${rt}<h4>Dónde estacionar</h4><p style="margin:0">${esc(s.park||'—')}</p><h4>Cómo moverse</h4><ol>${(s.h||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="acts">${regFor(s)?`<button class="z3" data-r="${regFor(s)[0]}">🏔️ Ver en 3D</button>`:''}<button class="zz">Acercar aquí</button><a class="wzl" href="https://waze.com/ul?ll=${s.c[1]},${s.c[0]}&navigate=yes">🚗 Ir con Waze</a><a href="${g}" target="_blank" rel="noopener">Abrir en Google Maps</a></div>`;
+ galWire(det,L);det.classList.add('on');det.scrollTop=0;void det.offsetHeight;requestAnimationFrame(()=>{det.style.opacity='.99';requestAnimationFrame(()=>{det.style.opacity=''})});side.style.display='none';det.querySelector('.x').onclick=closeDet;det.querySelector('.zz').onclick=()=>focus(i);const z3=det.querySelector('.z3');if(z3)z3.onclick=()=>open3d(z3.dataset.r);det.querySelector('.x').focus()}
 function closeDet(){det.classList.remove('on');side.style.display=''}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&det.classList.contains('on'))closeDet()});
 // input
